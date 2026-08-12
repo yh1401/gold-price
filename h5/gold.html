@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>每日金价 · 黄金行情趋势</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script>
+  if (typeof echarts === 'undefined') {
+    document.write('<script src="https://registry.npmmirror.com/echarts/5.5.1/files/dist/echarts.min.js"><\/script>');
+  }
+</script>
+<style>
+  :root {
+    --bg: #F6F2EA; --card: #FFFFFF; --gold: #C9A45C; --gold-deep: #A8843F;
+    --ink: #2B2620; --ink-2: #8C8578; --ink-3: #B8B0A2;
+    --up: #D94F4F; --down: #2E9E6B; --line: #EFE9DD;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    line-height: 1.6; min-height: 100vh; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  .hero { background: linear-gradient(160deg, #FFFDF8 0%, #FBF3E2 100%);
+    border: 1px solid #F0E3C8; border-radius: 20px; box-shadow: 0 4px 24px rgba(169,132,63,.08);
+    padding: 28px 28px 22px; }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; }
+  .hero-label { display: flex; align-items: center; color: var(--ink-2); font-size: 13px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #D9B878; margin-right: 8px; box-shadow: 0 0 0 5px rgba(217,184,120,.18); }
+  .source-tag { font-size: 11px; color: var(--gold-deep); background: rgba(201,164,92,.12); border-radius: 20px; padding: 3px 12px; }
+  .source-tag.mock { color: var(--ink-2); background: rgba(140,133,120,.12); }
+  .price-row { display: flex; align-items: baseline; margin-top: 14px; }
+  .price { font-size: 56px; font-weight: 700; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+  .unit { font-size: 15px; color: var(--ink-2); margin-left: 8px; }
+  .change-row { display: flex; align-items: center; margin-top: 6px; }
+  .change { font-size: 17px; font-weight: 600; margin-right: 16px; font-variant-numeric: tabular-nums; }
+  .usd { font-size: 13px; color: var(--ink-3); margin-left: auto; }
+  .hl-row { display: flex; justify-content: space-between; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-3); }
+  .up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--ink-2); }
+
+  .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 16px; -webkit-overflow-scrolling: touch; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex-shrink: 0; padding: 8px 18px; font-size: 14px; color: var(--ink-2);
+    background: #EDE7DA; border-radius: 20px; cursor: pointer; transition: all .2s; user-select: none; }
+  .tab.active { background: #fff; color: var(--gold-deep); font-weight: 600; box-shadow: 0 3px 10px rgba(169,132,63,.16); }
+
+  .card { background: var(--card); border-radius: 20px; box-shadow: 0 4px 24px rgba(169,132,63,.06); padding: 20px; }
+  .chart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 0 4px; }
+  .chart-title { font-size: 16px; font-weight: 600; }
+  .chart-pct { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #chart { width: 100%; height: 380px; }
+  @media (max-width: 480px) { #chart { height: 320px; } }
+
+  .stats { display: flex; margin-top: 16px; padding: 14px 4px; }
+  .stats > div { flex: 1; text-align: center; }
+  .stats > div + div { border-left: 1px solid var(--line); }
+  .stats .k { font-size: 12px; color: var(--ink-3); display: block; }
+  .stats .v { font-size: 16px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+  .push-card { margin-top: 16px; background: linear-gradient(135deg, #F9EFDB, #F3E3BE);
+    border: 1px solid #EAD9AE; border-radius: 20px; padding: 20px;
+    display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .push-title { font-size: 16px; font-weight: 700; color: #7A5E2E; }
+  .push-desc { font-size: 12px; color: #A08A5F; margin-top: 4px; }
+  .push-arrow { font-size: 28px; color: #A8843F; font-weight: 300; }
+
+  .modal-mask { display: none; position: fixed; inset: 0; background: rgba(43,38,32,.45); z-index: 10; align-items: center; justify-content: center; padding: 24px; }
+  .modal-mask.show { display: flex; }
+  .modal { background: #fff; border-radius: 20px; padding: 24px; width: 100%; max-width: 360px; }
+  .modal h3 { font-size: 17px; margin-bottom: 14px; }
+  .time-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  .time-opt { padding: 9px 0; text-align: center; border-radius: 10px; background: #F3EEE4; font-size: 14px; cursor: pointer; }
+  .time-opt.active { background: linear-gradient(135deg,#D9B878,#A8843F); color: #fff; font-weight: 600; }
+  .modal-btn { width: 100%; padding: 13px 0; border: none; border-radius: 24px; background: linear-gradient(135deg,#D9B878,#A8843F); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .modal-note { font-size: 12px; color: var(--ink-3); margin-top: 10px; text-align: center; }
+
+  .notice { margin-top: 16px; font-size: 12px; color: var(--ink-3); text-align: center; }
+  .footer { margin-top: 30px; text-align: center; font-size: 11px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-label"><span class="dot"></span>上海黄金交易所 · 黄金T+D（人民币/克）</div>
+      <div class="source-tag" id="sourceTag">加载中</div>
+    </div>
+    <div class="price-row">
+      <span class="price flat" id="price">--</span><span class="unit">元/克</span>
+    </div>
+    <div class="change-row">
+      <span class="change flat" id="change">--</span>
+      <span class="change flat" id="changePct">--</span>
+      <span class="usd" id="usd">$-- / 盎司</span>
+    </div>
+    <div class="hl-row">
+      <span id="hl">今高 --</span><span id="ll">今低 --</span><span id="updated">更新 --</span>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="card">
+    <div class="chart-head">
+      <span class="chart-title" id="rangeDesc">今日趋势</span>
+      <span class="chart-pct flat" id="rangePct">--</span>
+    </div>
+    <div id="chart"></div>
+    <div class="stats">
+      <div><span class="k">区间涨幅</span><span class="v flat" id="stChange">--</span></div>
+      <div><span class="k">区间最高</span><span class="v" id="stHigh">--</span></div>
+      <div><span class="k">区间最低</span><span class="v" id="stLow">--</span></div>
+      <div><span class="k">起始价</span><span class="v" id="stFirst">--</span></div>
+    </div>
+  </div>
+
+  <div class="push-card" id="pushCard">
+    <div>
+      <div class="push-title">🔔 每日金价提醒</div>
+      <div class="push-desc" id="pushDesc">点击设置每日提醒 · 页面打开时到点通知</div>
+    </div>
+    <span class="push-arrow">›</span>
+  </div>
+
+  <div class="notice" id="notice"></div>
+  <div class="footer">数据来源：东方财富免费行情 · 仅供参考，不构成投资建议</div>
+</div>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal">
+    <h3>每日金价提醒</h3>
+    <div class="time-opts" id="timeOpts"></div>
+    <button class="modal-btn" id="saveRemind">开启提醒</button>
+    <div class="modal-note">浏览器需允许通知权限；页面保持打开时才会触发</div>
+  </div>
+</div>
+
+<script>
+/* ================= 配置 ================= */
+const RANGES = [
+  { key:'1d',  label:'日',   sub:'今日',  klt:5,   begDays:3,    maxPoints:210 },
+  { key:'1w',  label:'周',   sub:'5日',   klt:60,  begDays:10,   maxPoints:130 },
+  { key:'1m',  label:'月',   sub:'1月',   klt:101, begDays:45,   maxPoints:40  },
+  { key:'3m',  label:'季',   sub:'3月',   klt:101, begDays:100,  maxPoints:90  },
+  { key:'6m',  label:'半年', sub:'6月',   klt:101, begDays:190,  maxPoints:180 },
+  { key:'1y',  label:'年',   sub:'1年',   klt:101, begDays:380,  maxPoints:300 },
+  { key:'3y',  label:'3年',  sub:'3年',   klt:102, begDays:1100, maxPoints:160 },
+  { key:'5y',  label:'5年',  sub:'5年',   klt:102, begDays:1850, maxPoints:270 },
+  { key:'10y', label:'10年', sub:'10年',  klt:103, begDays:3700, maxPoints:130 }
+];
+const EM_QUOTE = 'https://push2.eastmoney.com/api/qt/stock/get?secid=118.AUTD&fields=f43,f44,f45,f46,f57,f58,f59,f60,f86,f169,f170';
+const EM_KLINE = 'https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=118.AUTD&fqt=1&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57,f58';
+const GOLD_API = 'https://api.gold-api.com/price/XAU';
+const OZ = 31.1034768;
+
+const state = { all: null, active: '1d' };
+const $ = (id) => document.getElementById(id);
+
+/* ================= 数据（东方财富） ================= */
+async function getJson(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+function daysAgo(n) {
+  const d = new Date(Date.now() - n * 86400000);
+  const p = x => (x < 10 ? '0' + x : '' + x);
+  return '' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+}
+
+async function emKline(klt, begDays, maxPoints) {
+  const url = `${EM_KLINE}&klt=${klt}&beg=${daysAgo(begDays)}&end=20500101&lmt=${maxPoints}`;
+  const json = await getJson(url);
+  const klines = json?.data?.klines;
+  if (!klines || !klines.length) return [];
+  return klines.slice(-maxPoints).map(line => {
+    const c = line.split(',');
+    return { t: new Date(c[0].replace(/-/g, '/')).getTime(), v: parseFloat(c[2]) };
+  });
+}
+
+async function emQuote() {
+  const j = await getJson(EM_QUOTE);
+  const d = j?.data;
+  if (!d) throw new Error('em quote empty');
+  const div = Math.pow(10, d.f59 || 2);
+  return {
+    price: d.f43 / div, high: d.f44 / div, low: d.f45 / div, open: d.f46 / div,
+    prev: d.f60 / div, change: d.f169 / div, changePct: (d.f170 || 0) / 100,
+    updatedAt: d.f86 ? d.f86 * 1000 : Date.now()
+  };
+}
+
+async function usdPrice() {
+  const j = await getJson(GOLD_API);
+  if (!(j?.price > 0)) throw new Error('gold-api fail');
+  return j.price;
+}
+
+async function loadAll() {
+  const [quote, usd, ...klineResults] = await Promise.all([
+    emQuote(),
+    usdPrice().catch(() => null),
+    ...RANGES.map(rg => emKline(rg.klt, rg.begDays, rg.maxPoints).catch(() => []))
+  ]);
+  const series = {};
+  RANGES.forEach((rg, i) => { if (klineResults[i]?.length) series[rg.key] = klineResults[i]; });
+  if (!series['1d']?.length) throw new Error('no 1d data');
+  const fx = usd ? +(quote.price * OZ / usd).toFixed(4) : 0;
+  return {
+    meta: {
+      price: quote.price, change: quote.change, changePct: quote.changePct,
+      usd: usd || 0, high: quote.high, low: quote.low, open: quote.open, fx,
+      updatedAt: quote.updatedAt, source: 'eastmoney', isMock: false
+    },
+    series
+  };
+}
+
+/* ================= 演示数据（兜底） ================= */
+function mulberry32(seed) {
+  return function () {
+    let t = (seed += 0x6D2B79F5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function buildMock() {
+  const rand = mulberry32(20260812);
+  const fx = 7.1;
+  const daily = [];
+  let p = 1300;
+  const start = Date.UTC(2016, 7, 12);
+  for (let i = 0; i < 3660; i++) {
+    p *= 1 + 0.00047 + (rand() - 0.5) * 0.028;
+    if (rand() < 0.002) p *= 0.97;
+    daily.push({ t: start + i * 86400000, v: +(p * fx / OZ).toFixed(2) });
+  }
+  const r2 = mulberry32(20260813);
+  const intra = [];
+  let ip = daily[daily.length - 1].v * 0.998;
+  const st = daily[daily.length - 1].t - 4 * 3600000;
+  for (let i = 0; i < 48; i++) { ip *= 1 + (r2() - 0.5) * 0.004; intra.push({ t: st + i * 300000, v: +ip.toFixed(2) }); }
+  const n = daily.length;
+  const series = { '1d': intra, '1w': daily.slice(n - 30), '1m': daily.slice(n - 22), '3m': daily.slice(n - 66),
+    '6m': daily.slice(n - 130), '1y': daily.slice(n - 250), '3y': daily.slice(n - 750), '5y': daily.slice(n - 1250), '10y': daily };
+  const last = intra[intra.length - 1].v, first = intra[0].v;
+  return { meta: { price: last, change: +(last - first).toFixed(2), changePct: +((last - first) / first * 100).toFixed(2),
+    usd: +(last * OZ / fx).toFixed(1), high: Math.max(...intra.map(x => x.v)), low: Math.min(...intra.map(x => x.v)),
+    fx, updatedAt: Date.now(), source: 'mock', isMock: true }, series };
+}
+
+/* ================= 渲染 ================= */
+let chart = null;
+function initChart() {
+  chart = echarts.init($('chart'));
+  chart.setOption({
+    animation: true,
+    grid: { left: 10, right: 16, top: 30, bottom: 8, containLabel: true },
+    tooltip: { trigger: 'axis', confine: true,
+      backgroundColor: 'rgba(43,38,32,.92)', borderWidth: 0, padding: [8, 12],
+      textStyle: { color: '#F6F2EA', fontSize: 12 },
+      axisPointer: { type: 'cross', lineStyle: { color: 'rgba(201,164,92,.5)', type: 'dashed' },
+        crossStyle: { color: 'rgba(201,164,92,.5)' }, label: { backgroundColor: '#A8843F' } },
+      formatter(params) {
+        if (!params || !params.length) return '';
+        const p = params[0];
+        return `${p.axisValue}<br/><b style="color:#E5C987">¥${Number(p.value).toFixed(2)}</b> /克`;
+      } },
+    xAxis: { type: 'category', boundaryGap: false, data: [],
+      axisLine: { lineStyle: { color: '#EFE9DD' } }, axisTick: { show: false },
+      axisLabel: { color: '#B8B0A2', fontSize: 11, hideOverlap: true }, splitLine: { show: false } },
+    yAxis: { type: 'value', scale: true,
+      axisLabel: { color: '#B8B0A2', fontSize: 11 }, axisLine: { show: false }, axisTick: { show: false },
+      splitLine: { lineStyle: { color: '#F3EEE4' } } },
+    series: [{ type: 'line', data: [], smooth: true, showSymbol: false,
+      lineStyle: { width: 2, color: '#C9A45C' }, itemStyle: { color: '#C9A45C' },
+      areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+        { offset: 0, color: 'rgba(201,164,92,.26)' }, { offset: 1, color: 'rgba(201,164,92,.02)' }]) } }]
+  });
+  window.addEventListener('resize', () => chart && chart.resize());
+}
+
+function fmtTime(ts, g) {
+  const d = new Date(ts), p = n => (n < 10 ? '0' + n : '' + n);
+  const mo = p(d.getMonth() + 1), day = p(d.getDate());
+  if (g === 'minute') return `${mo}-${day} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  if (g === 'hour') return `${mo}-${day} ${p(d.getHours())}时`;
+  if (g === 'month') return `${d.getFullYear()}年${parseInt(mo, 10)}月`;
+  return `${d.getFullYear()}-${mo}-${day}`;
+}
+function granularity(key) {
+  if (key === '1d') return 'minute';
+  if (key === '1w') return 'hour';
+  if (key === '10y') return 'month';
+  return 'day';
+}
+function hexRgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; }
+
+function renderMeta(m) {
+  const tc = m.change > 0 ? 'up' : (m.change < 0 ? 'down' : 'flat');
+  $('price').textContent = m.price.toFixed(2);
+  $('price').className = 'price ' + tc;
+  $('change').textContent = (m.change >= 0 ? '+' : '') + m.change.toFixed(2);
+  $('change').className = 'change ' + tc;
+  $('changePct').textContent = (m.changePct >= 0 ? '+' : '') + m.changePct.toFixed(2) + '%';
+  $('changePct').className = 'change ' + tc;
+  $('usd').textContent = '$' + m.usd.toFixed(1) + ' / 盎司';
+  $('hl').textContent = '今高 ' + m.high.toFixed(2);
+  $('ll').textContent = '今低 ' + m.low.toFixed(2);
+  const d = new Date(m.updatedAt), p = n => (n < 10 ? '0' + n : '' + n);
+  $('updated').textContent = '更新 ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  $('sourceTag').textContent = m.isMock ? '演示数据' : '免费行情';
+  $('sourceTag').className = 'source-tag' + (m.isMock ? ' mock' : '');
+}
+
+function renderChart() {
+  if (!state.all || !chart) return;
+  const rg = RANGES.find(r => r.key === state.active);
+  const pts = state.all.series[state.active] || [];
+  if (!pts.length) return;
+  const g = granularity(state.active);
+  const labels = pts.map(p => fmtTime(p.t, g));
+  const values = pts.map(p => p.v);
+  const first = pts[0].v, last = pts[pts.length - 1].v;
+  const change = last - first, pct = change / first * 100;
+  let high = -Infinity, low = Infinity;
+  pts.forEach(p => { if (p.v > high) high = p.v; if (p.v < low) low = p.v; });
+  const tc = change > 0 ? 'up' : (change < 0 ? 'down' : 'flat');
+  const color = tc === 'up' ? '#D94F4F' : (tc === 'down' ? '#2E9E6B' : '#C9A45C');
+
+  $('rangeDesc').textContent = rg.sub + '趋势';
+  const rp = $('rangePct');
+  rp.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
+  rp.className = 'chart-pct ' + tc;
+  $('stChange').textContent = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
+  $('stChange').className = 'v ' + tc;
+  $('stHigh').textContent = high.toFixed(2);
+  $('stLow').textContent = low.toFixed(2);
+  $('stFirst').textContent = first.toFixed(2);
+
+  chart.setOption({
+    xAxis: { data: labels },
+    series: [{ data: values, lineStyle: { color }, itemStyle: { color },
+      areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+        { offset: 0, color: hexRgba(color, .26) }, { offset: 1, color: hexRgba(color, .02) }]) } }]
+  });
+}
+
+function buildTabs() {
+  const box = $('tabs');
+  box.innerHTML = '';
+  RANGES.forEach(r => {
+    const el = document.createElement('div');
+    el.className = 'tab' + (r.key === state.active ? ' active' : '');
+    el.textContent = r.label;
+    el.onclick = () => { state.active = r.key; buildTabs(); renderChart(); };
+    box.appendChild(el);
+  });
+}
+
+/* ================= 每日提醒 ================= */
+const TIMES = ['07:00','08:00','09:00','10:00','12:00','18:00','20:00','21:00'];
+let remindTime = localStorage.getItem('gold_remind_time') || '09:00';
+function buildModal() {
+  const box = $('timeOpts');
+  box.innerHTML = '';
+  TIMES.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'time-opt' + (t === remindTime ? ' active' : '');
+    el.textContent = t;
+    el.onclick = () => { remindTime = t; buildModal(); };
+    box.appendChild(el);
+  });
+  $('pushDesc').textContent = localStorage.getItem('gold_remind_time')
+    ? '已开启 · 每天 ' + remindTime + ' 到点提醒（页面打开时）' : '点击设置每日提醒 · 页面打开时到点通知';
+}
+$('pushCard').onclick = () => { buildModal(); $('modalMask').classList.add('show'); };
+$('modalMask').onclick = (e) => { if (e.target === $('modalMask')) $('modalMask').classList.remove('show'); };
+$('saveRemind').onclick = async () => {
+  if (!('Notification' in window)) { alert('当前浏览器不支持通知'); return; }
+  if (Notification.permission !== 'granted') {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { alert('未授权通知，无法开启提醒'); return; }
+  }
+  localStorage.setItem('gold_remind_time', remindTime);
+  $('modalMask').classList.remove('show');
+  buildModal();
+  $('notice').textContent = '已开启每日 ' + remindTime + ' 提醒 · 保持页面打开即可';
+};
+function checkRemind() {
+  if (!localStorage.getItem('gold_remind_time')) return;
+  const now = new Date(), p = n => (n < 10 ? '0' + n : '' + n);
+  const hm = p(now.getHours()) + ':' + p(now.getMinutes());
+  const last = localStorage.getItem('gold_remind_last');
+  if (hm === remindTime && last !== hm && Notification.permission === 'granted' && state.all) {
+    localStorage.setItem('gold_remind_last', hm);
+    const m = state.all.meta;
+    new Notification('每日金价', { body: `黄金 ¥${m.price.toFixed(2)}/克 · ${m.changePct >= 0 ? '+' : ''}${m.changePct.toFixed(2)}%`, tag: 'gold-daily' });
+  }
+}
+setInterval(checkRemind, 30000);
+
+/* ================= 启动 ================= */
+(async function boot() {
+  if (typeof echarts === 'undefined') {
+    $('notice').textContent = '⚠️ 图表库加载失败，请检查网络后刷新';
+    return;
+  }
+  initChart();
+  buildTabs();
+  buildModal();
+  try {
+    state.all = await loadAll();
+  } catch (e) {
+    console.warn('API failed, use mock:', e);
+    state.all = buildMock();
+    $('notice').textContent = '⚠️ 实时接口不可用，当前展示演示数据';
+  }
+  renderMeta(state.all.meta);
+  renderChart();
+})();
+</script>
+</body>
+</html>

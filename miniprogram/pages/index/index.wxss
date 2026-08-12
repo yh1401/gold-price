@@ -1,0 +1,228 @@
+/* pages/index/index.wxss */
+.page {
+  padding-top: 20rpx;
+}
+
+/* ---------- 金价卡片 ---------- */
+.hero {
+  background: linear-gradient(160deg, #FFFDF8 0%, #FBF3E2 100%);
+  border: 1rpx solid #F0E3C8;
+  padding: 36rpx 32rpx 28rpx;
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hero-label {
+  display: flex;
+  align-items: center;
+  color: var(--ink-2);
+  font-size: 24rpx;
+}
+
+.dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #D9B878;
+  margin-right: 10rpx;
+  box-shadow: 0 0 0 6rpx rgba(217, 184, 120, 0.18);
+}
+
+.source-tag {
+  font-size: 20rpx;
+  color: var(--gold-deep);
+  background: rgba(201, 164, 92, 0.12);
+  border-radius: 20rpx;
+  padding: 4rpx 16rpx;
+}
+
+.source-tag.mock {
+  color: var(--ink-2);
+  background: rgba(140, 133, 120, 0.12);
+}
+
+.price-row {
+  display: flex;
+  align-items: baseline;
+  margin-top: 18rpx;
+}
+
+.price {
+  font-size: 88rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+}
+
+.unit {
+  font-size: 26rpx;
+  color: var(--ink-2);
+  margin-left: 12rpx;
+}
+
+.change-row {
+  display: flex;
+  align-items: center;
+  margin-top: 8rpx;
+}
+
+.change {
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-right: 20rpx;
+}
+
+.usd {
+  font-size: 24rpx;
+  color: var(--ink-3);
+  margin-left: auto;
+}
+
+.hl-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid var(--line);
+  font-size: 22rpx;
+  color: var(--ink-3);
+}
+
+/* ---------- 周期选择 ---------- */
+.range-bar {
+  white-space: nowrap;
+  padding: 8rpx 24rpx 20rpx;
+}
+
+.range-inner {
+  display: inline-flex;
+  background: #EDE7DA;
+  border-radius: 40rpx;
+  padding: 6rpx;
+}
+
+.range-item {
+  padding: 12rpx 30rpx;
+  font-size: 26rpx;
+  color: var(--ink-2);
+  border-radius: 34rpx;
+  transition: all 0.2s;
+}
+
+.range-item.active {
+  background: #FFFFFF;
+  color: var(--gold-deep);
+  font-weight: 600;
+  box-shadow: 0 4rpx 12rpx rgba(169, 132, 63, 0.16);
+}
+
+/* ---------- 图表 ---------- */
+.chart-card {
+  padding: 24rpx 20rpx 12rpx;
+}
+
+.chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 8rpx 12rpx;
+}
+
+.chart-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.chart-pct {
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.chart-body {
+  width: 100%;
+  height: 560rpx;
+}
+
+.chart-body ec-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- 区间统计 ---------- */
+.stats-card {
+  display: flex;
+  padding: 26rpx 12rpx;
+}
+
+.stats-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stats-item + .stats-item {
+  border-left: 1rpx solid var(--line);
+}
+
+.k {
+  font-size: 22rpx;
+  color: var(--ink-3);
+}
+
+.v {
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-top: 8rpx;
+}
+
+/* ---------- 推送入口 ---------- */
+.sub-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #F9EFDB, #F3E3BE);
+  border: 1rpx solid #EAD9AE;
+}
+
+.sub-hover {
+  opacity: 0.85;
+}
+
+.sub-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.sub-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #7A5E2E;
+}
+
+.sub-desc {
+  font-size: 22rpx;
+  color: #A08A5F;
+  margin-top: 6rpx;
+}
+
+.sub-arrow {
+  font-size: 48rpx;
+  color: #A8843F;
+  font-weight: 300;
+}
+
+.mock-tip {
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--ink-3);
+  padding: 8rpx 0 20rpx;
+}
+
+.footer-space {
+  height: 40rpx;
+}

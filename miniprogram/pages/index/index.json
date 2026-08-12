@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "ec-canvas": "../../ec-canvas/ec-canvas"
+  },
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#F6F2EA",
+  "backgroundTextStyle": "dark"
+}

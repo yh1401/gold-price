@@ -1,0 +1,90 @@
+<view class="page">
+
+  <!-- 顶部金价卡片 -->
+  <view class="hero card">
+    <view class="hero-top">
+      <view class="hero-label">
+        <text class="dot"></text>
+        <text>黄金现货 · 人民币/克</text>
+      </view>
+      <view class="source-tag {{isMock ? 'mock' : ''}}">{{sourceTag}}</view>
+    </view>
+
+    <view class="price-row">
+      <text class="price num {{trendClass}}">{{price}}</text>
+      <text class="unit">元/克</text>
+    </view>
+
+    <view class="change-row">
+      <text class="change num {{trendClass}}">{{changeText}}</text>
+      <text class="change num {{trendClass}}">{{changePctText}}</text>
+      <text class="usd">${{usd}} / 盎司</text>
+    </view>
+
+    <view class="hl-row">
+      <text>今高 {{high}}</text>
+      <text>今低 {{low}}</text>
+      <text>更新 {{updateTime}}</text>
+    </view>
+  </view>
+
+  <!-- 周期选择 -->
+  <scroll-view scroll-x class="range-bar" enhanced show-scrollbar="{{false}}">
+    <view class="range-inner">
+      <view
+        wx:for="{{ranges}}"
+        wx:key="key"
+        class="range-item {{activeKey === item.key ? 'active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onRangeTap"
+      >{{item.label}}</view>
+    </view>
+  </scroll-view>
+
+  <!-- 趋势图 -->
+  <view class="card chart-card">
+    <view class="chart-head">
+      <text class="chart-title">{{rangeDesc}}</text>
+      <text class="chart-pct num {{trendClass}}">{{rangeChangePct}}</text>
+    </view>
+    <view class="chart-body">
+      <ec-canvas
+        id="goldChart"
+        canvas-id="goldChart"
+        ec="{{ec}}"
+      ></ec-canvas>
+    </view>
+  </view>
+
+  <!-- 区间统计 -->
+  <view class="card stats-card">
+    <view class="stats-item">
+      <text class="k">区间涨幅</text>
+      <text class="v num {{trendClass}}">{{stats.changePct}}</text>
+    </view>
+    <view class="stats-item">
+      <text class="k">区间最高</text>
+      <text class="v num">{{stats.high}}</text>
+    </view>
+    <view class="stats-item">
+      <text class="k">区间最低</text>
+      <text class="v num">{{stats.low}}</text>
+    </view>
+    <view class="stats-item">
+      <text class="k">起始价</text>
+      <text class="v num">{{stats.first}}</text>
+    </view>
+  </view>
+
+  <!-- 推送入口 -->
+  <view class="card sub-card" bindtap="goSubscribe" hover-class="sub-hover">
+    <view class="sub-left">
+      <text class="sub-title">📮 每日金价推送</text>
+      <text class="sub-desc">每天 9:00 准时送达 · 金价+涨跌一览</text>
+    </view>
+    <text class="sub-arrow">›</text>
+  </view>
+
+  <view wx:if="{{isMock}}" class="mock-tip">当前为演示数据 · 检查网络或配置数据源后下拉刷新</view>
+  <view class="footer-space"></view>
+</view>

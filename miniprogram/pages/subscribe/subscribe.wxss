@@ -1,0 +1,138 @@
+/* pages/subscribe/subscribe.wxss */
+.page {
+  padding-top: 20rpx;
+}
+
+.card-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+  color: var(--ink);
+}
+
+/* 行卡片（开关/时间） */
+.row-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.row-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.row-title {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.row-desc {
+  font-size: 22rpx;
+  color: var(--ink-3);
+  margin-top: 4rpx;
+}
+
+.picker-value {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--gold-deep);
+}
+
+.arrow {
+  font-size: 22rpx;
+  margin-left: 6rpx;
+}
+
+/* 内容项 */
+.item-row {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 0;
+}
+
+.item-row + .item-row {
+  border-top: 1rpx solid var(--line);
+}
+
+.checkbox {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 12rpx;
+  border: 2rpx solid #D8CFBE;
+  margin-right: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  color: #fff;
+  transition: all 0.15s;
+}
+
+.checkbox.checked {
+  background: linear-gradient(135deg, #D9B878, #A8843F);
+  border-color: #A8843F;
+}
+
+.item-label {
+  font-size: 28rpx;
+}
+
+/* 授权 */
+.tip {
+  display: block;
+  font-size: 22rpx;
+  color: var(--ink-3);
+  line-height: 1.7;
+  margin-bottom: 24rpx;
+}
+
+.subscribed-tip {
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--down);
+  padding: 20rpx 0;
+  font-weight: 600;
+}
+
+.unsub {
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--ink-3);
+  padding: 20rpx 0 0;
+  text-decoration: underline;
+}
+
+/* 云开发提示 */
+.notice {
+  background: #FDF6E3;
+  border: 1rpx solid #F0DFB0;
+  display: flex;
+  flex-direction: column;
+}
+
+.notice-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #8A6D2F;
+  margin-bottom: 8rpx;
+}
+
+.notice-body {
+  font-size: 22rpx;
+  color: #A08A5F;
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+.btn-primary.ghost {
+  background: transparent;
+  color: var(--gold-deep);
+  box-shadow: none;
+  border: 2rpx solid #D9B878;
+  margin: 0 24rpx 24rpx;
+}
+
+.footer-space {
+  height: 40rpx;
+}

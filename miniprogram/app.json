@@ -1,0 +1,32 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/subscribe/subscribe"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#F6F2EA",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "每日金价",
+    "backgroundColor": "#F6F2EA",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#9A9183",
+    "selectedColor": "#A8843F",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "行情"
+      },
+      {
+        "pagePath": "pages/subscribe/subscribe",
+        "text": "推送"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

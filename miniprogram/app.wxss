@@ -1,0 +1,59 @@
+/* 全局样式 - 暖金主题 */
+page {
+  --bg: #F6F2EA;            /* 暖米白背景 */
+  --card: #FFFFFF;          /* 卡片白 */
+  --gold: #C9A45C;          /* 香槟金主色 */
+  --gold-deep: #A8843F;     /* 深金 */
+  --gold-soft: #F0E3C8;     /* 浅金 */
+  --ink: #2B2620;           /* 深棕文字 */
+  --ink-2: #8C8578;         /* 次要文字 */
+  --ink-3: #B8B0A2;         /* 弱化文字 */
+  --up: #D94F4F;            /* 涨 - 红 */
+  --down: #2E9E6B;          /* 跌 - 绿 */
+  --line: #EFE9DD;          /* 分隔线 */
+
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+view, text, scroll-view, canvas {
+  box-sizing: border-box;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 24rpx rgba(169, 132, 63, 0.06);
+  margin: 0 24rpx 24rpx;
+  padding: 28rpx;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #D9B878, #A8843F);
+  color: #fff;
+  border-radius: 48rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  padding: 22rpx 0;
+  text-align: center;
+  box-shadow: 0 8rpx 20rpx rgba(168, 132, 63, 0.28);
+}
+
+.btn-primary.disabled {
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+/* 涨跌色 */
+.up { color: var(--up); }
+.down { color: var(--down); }
+.flat { color: var(--ink-2); }
+
+/* 数字等宽 */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}

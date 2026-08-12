@@ -1,0 +1,59 @@
+<view class="page">
+
+  <!-- 开关卡片 -->
+  <view class="card row-card">
+    <view class="row-left">
+      <text class="row-title">每日推送</text>
+      <text class="row-desc">开启后每天定时收到金价提醒</text>
+    </view>
+    <switch checked="{{settings.enabled}}" color="#A8843F" bindchange="onToggle" />
+  </view>
+
+  <!-- 时间卡片 -->
+  <view class="card row-card">
+    <view class="row-left">
+      <text class="row-title">推送时间</text>
+      <text class="row-desc">建议选择开盘前时段</text>
+    </view>
+    <picker mode="selector" range="{{timeRange}}" value="{{timeIndex}}" bindchange="onTimeChange">
+      <view class="picker-value num">{{settings.time}} <text class="arrow">▾</text></view>
+    </picker>
+  </view>
+
+  <!-- 内容卡片 -->
+  <view class="card">
+    <view class="card-title">推送内容</view>
+    <view
+      wx:for="{{items}}"
+      wx:key="key"
+      class="item-row"
+      data-key="{{item.key}}"
+      bindtap="onItemTap"
+    >
+      <view class="checkbox {{item.checked ? 'checked' : ''}}">
+        <text wx:if="{{item.checked}}">✓</text>
+      </view>
+      <text class="item-label">{{item.label}}</text>
+    </view>
+  </view>
+
+  <!-- 授权卡片 -->
+  <view class="card">
+    <view class="card-title">订阅授权</view>
+    <text class="tip">推送依赖微信「订阅消息」，需先授权。每次授权可接收 1 次推送，收到后可再次订阅。</text>
+
+    <view wx:if="{{!subscribed}}" class="btn-primary" bindtap="onAuthorize">授权订阅消息</view>
+    <view wx:else class="subscribed-tip">✓ 已授权 · 每天 {{settings.time}} 送达</view>
+
+    <view wx:if="{{subscribed}}" class="unsub" bindtap="onUnsubscribe">取消推送</view>
+  </view>
+
+  <!-- 云开发提示 -->
+  <view wx:if="{{!cloudReady}}" class="card notice">
+    <text class="notice-title">⚠️ 推送需开通云开发</text>
+    <text class="notice-body">当前未检测到云开发环境。真机发布推送功能需要：\n1. 微信开发者工具中开通云开发\n2. 上传部署 cloudfunctions/ 下 3 个云函数\n3. 在云开发控制台配置定时触发器\n详见项目 README.md</text>
+  </view>
+
+  <view class="btn-primary ghost" bindtap="onPreview">返回行情</view>
+  <view class="footer-space"></view>
+</view>

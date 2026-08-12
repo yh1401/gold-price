@@ -1,0 +1,38 @@
+# ====== 系统文件 ======
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+
+# ====== 微信开发者工具缓存/IDE 状态 ======
+.miniprogram/
+project.private.config.json
+project.private.config.d.ts
+*.cache
+
+# ====== 临时日志与工件 ======
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ====== 截图与验证记录（防止泄露/膨胀） ======
+screenshots/
+验证记录*.md
+
+# ====== Node 依赖 ======
+node_modules/
+*/node_modules/
+
+# ====== 环境变量 / 密钥（保留 .env.example 占位） ======
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# ====== 编辑器 ======
+.vscode/
+.idea/
+*.iml
